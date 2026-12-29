@@ -1,0 +1,12 @@
+from django.contrib.auth.models import User
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
+from .models import UserProfile
+
+
+@receiver(post_save, sender=User)
+def create_user_profile(sender, instance, created, raw=False, **kwargs):
+    # raw=True means loaddata, where the fixture supplies its own profile
+    if created and not raw:
+        UserProfile.objects.create(user=instance)
